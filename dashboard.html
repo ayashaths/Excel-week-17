@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Dashboard – Excel Practical</title>
+<style>
+  :root{--g:#217346;--gd:#185c37;--bg:#f2f5f8;--line:#dde3ea;--txt:#1f2933;--mut:#66788a;--blue:#1f5fbf}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--txt)}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+  /* login */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .lcard{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.1);padding:30px;max-width:380px;width:100%;text-align:center}
+  .lcard h1{font-size:22px;color:var(--gd);margin:8px 0 16px}
+  .lcard input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border:2px solid #c3ccd6;border-radius:10px}
+  .lcard button{margin-top:14px;width:100%;background:var(--g);color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:700;padding:11px}
+  .err{color:#9a3412;min-height:20px;margin-top:8px;font-size:14px}
+  .logo{width:56px;height:56px;border-radius:12px;background:var(--g);color:#fff;font-weight:800;font-size:30px;display:inline-flex;align-items:center;justify-content:center}
+  /* layout */
+  header{background:var(--g);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;flex:1}
+  .hbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:7px 14px;font-size:14px;text-decoration:none}
+  .hbtn:hover{background:rgba(255,255,255,.28)}
+  main{max-width:1250px;margin:0 auto;padding:20px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+  .stat .k{font-size:13px;color:var(--mut)}
+  .stat .v{font-size:28px;font-weight:700;color:var(--gd);margin-top:4px}
+  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:18px}
+  @media(max-width:900px){.two{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .panel h2{font-size:16px;margin:0 0 12px}
+  .barrow{display:grid;grid-template-columns:170px 1fr 48px;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+  .barrow .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{height:14px;background:#eef1f4;border-radius:7px;overflow:hidden}
+  .track div{height:100%;background:var(--g);border-radius:7px}
+  .track.m div{background:#6b7fd7}
+  .barrow .n{text-align:right;color:var(--mut)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .tools input,.tools select{padding:8px 10px;border:1px solid #c3ccd6;border-radius:8px;font-size:14px}
+  .tools input{flex:1;min-width:180px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{background:#f7f9fb;color:var(--mut);font-weight:600;font-size:13px;position:sticky;top:0}
+  tbody tr:hover{background:#f5faf7}
+  .tablewrap{overflow:auto;max-height:560px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#e8f3ec;color:var(--gd);white-space:nowrap}
+  .pill.warn{background:#fff4dc;color:#8a5a00}
+  .view{background:var(--blue);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:13px}
+  .mini{display:inline-block;width:70px;height:8px;background:#eef1f4;border-radius:4px;vertical-align:middle;margin-left:6px;overflow:hidden}
+  .mini i{display:block;height:100%;background:var(--g)}
+  .empty{padding:30px;text-align:center;color:var(--mut)}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:10}
+  .mbox{background:#fff;border-radius:16px;max-width:980px;width:100%;padding:20px 22px}
+  .mhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .mhead h2{flex:1;margin:0;font-size:20px}
+  .close{background:#eef1f4;border:none;border-radius:8px;padding:6px 12px;font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .meta span{background:#f2f5f8;border-radius:8px;padding:5px 10px;font-size:13px}
+  td.mono,span.mono{font-family:Consolas,monospace;white-space:pre}
+  .miss{color:#8a5a00}
+  .ok{color:var(--gd);font-weight:600}
+  .xgrid{border-collapse:collapse;margin-top:6px;font-family:Calibri,Arial,sans-serif}
+  .xgrid td,.xgrid th{border:1px solid #bbb;padding:3px 8px;min-width:60px;font-size:14px;white-space:pre}
+  .xgrid th{background:#f3f3f3;color:#555;font-weight:400;position:static}
+  h3{font-size:15px;margin:18px 0 6px}
+  .loading{padding:40px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="lcard">
+    <div class="logo">X</div>
+    <h1>Teacher Dashboard<br><small style="font-weight:400;color:#66788a;font-size:14px">Excel Practical Assessment</small></h1>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+    <button id="loginBtn">Open Dashboard</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</section>
+
+<section id="dash" class="hidden">
+  <header>
+    <h1>📊 Excel Practical Assessment – Teacher Dashboard</h1>
+    <button class="hbtn" id="refreshBtn">⟳ Refresh</button>
+    <button class="hbtn" id="csvBtn">⬇ Export CSV</button>
+    <a class="hbtn" id="sheetLink" target="_blank" rel="noopener">Open Google Sheet</a>
+  </header>
+  <main>
+    <div id="loading" class="loading">Loading submissions…</div>
+    <div id="content" class="hidden">
+      <div class="cards">
+        <div class="stat"><div class="k">Submissions</div><div class="v" id="sTotal">0</div></div>
+        <div class="stat"><div class="k">Fully completed</div><div class="v" id="sDone">0</div></div>
+        <div class="stat"><div class="k">Average matching answers</div><div class="v" id="sAvg">0</div></div>
+        <div class="stat"><div class="k">Average time</div><div class="v" id="sTime">–</div></div>
+      </div>
+      <div class="two">
+        <div class="panel"><h2>Task performance (students matching each task)</h2><div id="taskBars"></div></div>
+        <div class="panel"><h2>Most common mistakes</h2><div id="mistakeBars"></div></div>
+      </div>
+      <div class="panel">
+        <h2>Student submissions</h2>
+        <div class="tools">
+          <input id="search" placeholder="Search student name…">
+          <select id="sort">
+            <option value="new">Newest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="best">Most matching answers</option>
+            <option value="fast">Fastest time</option>
+          </select>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Student</th><th>Date & time</th><th>Matching</th><th>Completed</th><th>Time taken</th><th>Attempts</th><th>Status</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div class="modal hidden" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* Paste the same Google Apps Script Web App URL (ends in /exec) here */
+const SCRIPT_URL = "";
+
+let PIN = "", DATA = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = s => { s=Math.round(s); const m=Math.floor(s/60); return (m?m+" min ":"")+(s%60)+" sec"; };
+
+function call(fn, pin, id){
+  if(!SCRIPT_URL) return Promise.reject(new Error("SCRIPT_URL is empty. Paste your Web App URL into dashboard.html."));
+  const action = fn === "getAttemptDetails" ? "attempts" : "dashboard";
+  return fetch(SCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({action, pin, id})})
+    .then(r=>r.json())
+    .catch(()=>{ throw new Error("Could not reach the Google Sheet. Check the internet and the Web App URL."); })
+    .then(res=>{ if(!res.ok) throw new Error(res.error || "Error"); return res.data; });
+}
+
+$("loginBtn").onclick = login;
+$("pin").addEventListener("keydown", e=>{ if(e.key==="Enter") login(); });
+function login(){
+  PIN = $("pin").value.trim();
+  $("loginErr").textContent = "Checking…";
+  call("getDashboardData", PIN).then(d=>{
+    $("login").classList.add("hidden"); $("dash").classList.remove("hidden");
+    show(d);
+  }).catch(e=>{ $("loginErr").textContent = e.message || "Could not open the dashboard."; });
+}
+$("refreshBtn").onclick = ()=>{
+  $("loading").classList.remove("hidden"); $("content").classList.add("hidden");
+  call("getDashboardData", PIN).then(show).catch(e=>{ $("loading").textContent = e.message; });
+};
+
+function show(d){
+  DATA = d;
+  $("sheetLink").href = d.sheetUrl;
+  $("loading").classList.add("hidden"); $("content").classList.remove("hidden");
+  const rows = d.rows, n = rows.length, T = d.tasks.length;
+  $("sTotal").textContent = n;
+  $("sDone").textContent = rows.filter(r=>r.status==="Completed").length;
+  $("sAvg").textContent = n ? (rows.reduce((a,r)=>a+r.matching,0)/n).toFixed(1)+" / "+T : "–";
+  $("sTime").textContent = n ? fmt(rows.reduce((a,r)=>a+r.secs,0)/n) : "–";
+
+  // task bars
+  $("taskBars").innerHTML = d.tasks.map((t,i)=>{
+    const c = rows.filter(r=>r.tasks[i] && r.tasks[i].mistakes==="Matches").length;
+    const p = n ? Math.round(c/n*100) : 0;
+    return `<div class="barrow"><span class="lab">Task ${t.task} · ${t.cell} · ${esc(t.value)}</span><div class="track"><div style="width:${p}%"></div></div><span class="n">${p}%</span></div>`;
+  }).join("");
+
+  // mistake bars
+  const counts = {};
+  rows.forEach(r=>r.tasks.forEach(t=>{
+    if(t.mistakes==="Matches") return;
+    t.mistakes.split(",").map(s=>s.trim()).filter(Boolean).forEach(m=>counts[m]=(counts[m]||0)+1);
+  }));
+  const list = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = list.length ? list[0][1] : 1;
+  $("mistakeBars").innerHTML = list.length ? list.map(([m,c])=>
+    `<div class="barrow"><span class="lab">${esc(m)}</span><div class="track m"><div style="width:${c/max*100}%"></div></div><span class="n">${c}</span></div>`
+  ).join("") : '<div class="empty">No mistakes recorded yet.</div>';
+
+  renderRows();
+}
+
+$("search").oninput = renderRows;
+$("sort").onchange = renderRows;
+function renderRows(){
+  if(!DATA) return;
+  const q = $("search").value.trim().toLowerCase();
+  const T = DATA.tasks.length;
+  let rows = DATA.rows.map((r,i)=>({...r, _i:i})).filter(r=>r.name.toLowerCase().includes(q));
+  const s = $("sort").value;
+  rows.sort((a,b)=> s==="name" ? a.name.localeCompare(b.name)
+                 : s==="best" ? (b.matching-a.matching || a.secs-b.secs)
+                 : s==="fast" ? a.secs-b.secs : b.ts-a.ts);
+  $("rows").innerHTML = rows.length ? rows.map(r=>`
+    <tr>
+      <td><b>${esc(r.name)}</b></td>
+      <td>${esc(r.date)}</td>
+      <td>${r.matching} / ${T}<span class="mini"><i style="width:${r.matching/T*100}%"></i></span></td>
+      <td>${r.completed} / ${T}</td>
+      <td>${esc(r.timeText)}</td>
+      <td>${r.attempts}</td>
+      <td><span class="pill ${r.status==="Completed"?"":"warn"}">${esc(r.status)}</span></td>
+      <td><button class="view" onclick="openDetail(${r._i})">View</button></td>
+    </tr>`).join("") : `<tr><td colspan="8" class="empty">No submissions yet.</td></tr>`;
+}
+
+function openDetail(i){
+  const r = DATA.rows[i], T = DATA.tasks.length;
+  const taskRows = r.tasks.map(t=>`
+    <tr><td>Task ${t.task}</td><td class="mono">${esc(t.expected)}</td><td class="mono">${esc(t.answer)}</td>
+    <td class="${t.mistakes==="Matches"?"ok":"miss"}">${esc(t.mistakes)}</td></tr>`).join("");
+  $("mbox").innerHTML = `
+    <div class="mhead"><h2>${esc(r.name)}</h2><button class="close" onclick="closeModal()">Close ✕</button></div>
+    <div class="meta"><span>📅 ${esc(r.date)}</span><span>Matching: <b>${r.matching} / ${T}</b></span>
+      <span>Completed: <b>${r.completed} / ${T}</b></span><span>⏱ ${esc(r.timeText)}</span>
+      <span>Attempts: ${r.attempts}</span><span>${esc(r.status)}</span></div>
+    <table><thead><tr><th>Task</th><th>Expected</th><th>Student answer (last try)</th><th>Mistakes</th></tr></thead><tbody>${taskRows}</tbody></table>
+    <h3>Student’s final table (text only – see the Formatting rows above)</h3>${miniGrid(r.finalTable)}
+    <h3>All attempts</h3><div id="attempts" class="loading" style="padding:12px">Loading attempts…</div>`;
+  $("modal").classList.remove("hidden");
+  call("getAttemptDetails", PIN, r.id).then(list=>{
+    $("attempts").className = "";
+    $("attempts").innerHTML = list.length ? `<table><thead><tr><th>Task</th><th>Try</th><th>Cell</th><th>Typed</th><th>Mistakes</th></tr></thead><tbody>${
+      list.map(a=>`<tr><td>${a.task}</td><td>${a.attempt}</td><td>${esc(a.cell)}</td><td class="mono">${esc(a.answer)}</td><td class="${a.mistakes==="Matches"?"ok":"miss"}">${esc(a.mistakes)}</td></tr>`).join("")
+    }</tbody></table>` : "No attempt details.";
+  }).catch(e=>{ $("attempts").textContent = e.message; });
+}
+function miniGrid(text){
+  const cells = {}; let maxR = 4, maxC = 3;
+  String(text||"").split(" | ").forEach(p=>{
+    const k = p.indexOf("="); if(k<1) return;
+    const ref = p.slice(0,k), v = p.slice(k+1);
+    const c = ref.charCodeAt(0)-64, rr = parseInt(ref.slice(1),10);
+    if(c>0 && rr>0){ cells[ref]=v; maxR=Math.max(maxR,rr); maxC=Math.max(maxC,c); }
+  });
+  maxR = Math.min(maxR, 20); maxC = Math.min(maxC, 10);
+  let h = '<table class="xgrid" style="width:auto"><tr><th></th>';
+  for(let c=1;c<=maxC;c++) h += `<th>${String.fromCharCode(64+c)}</th>`;
+  h += "</tr>";
+  for(let rr=1; rr<=maxR; rr++){
+    h += `<tr><th>${rr}</th>`;
+    for(let c=1;c<=maxC;c++){
+      const ref = String.fromCharCode(64+c)+rr;
+      h += `<td>${esc(cells[ref]||"")}</td>`;
+    }
+    h += "</tr>";
+  }
+  return h + "</table>";
+}
+function closeModal(){ $("modal").classList.add("hidden"); }
+$("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+
+$("csvBtn").onclick = ()=>{
+  if(!DATA) return;
+  const head = ["Student","Date","Status","Completed","Matching","Time (sec)","Attempts"];
+  DATA.tasks.forEach(t=>head.push(`T${t.task} Answer`,`T${t.task} Mistakes`));
+  const q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const lines = [head.map(q).join(",")].concat(DATA.rows.map(r=>{
+    const a = [r.name,r.date,r.status,r.completed,r.matching,r.secs,r.attempts];
+    r.tasks.forEach(t=>a.push(t.answer,t.mistakes));
+    return a.map(q).join(",");
+  }));
+  const blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "excel-practical-results.csv"; a.click();
+};
+</script>
+</body>
+</html>
