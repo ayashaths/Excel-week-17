@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Practical Activity</title>
+<style>
+  /* ============================================================
+     TABLE LOOK – change these to match your reference screenshot
+     ============================================================ */
+  :root{
+    --hdr-yellow:#FFFF00;      /* header row background (A1:C1) */
+    --data-green:#00B050;      /* text colour of entered data   */
+    --table-border:#000000;    /* table borders                 */
+    --colA:70px; --colB:160px; --colC:90px; --colOther:72px;
+    --row-h:26px;
+    --excel-green:#217346; --excel-dark:#185c37;
+    --grid-line:#d4d4d4; --hdr-bg:#f3f3f3; --hdr-active:#d2e7d9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",Calibri,Arial,sans-serif;background:#e9eef3;color:#222}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- Welcome ---------- */
+  #welcome{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(135deg,#d9f2e3 0%,#e6f0ff 100%)}
+  .card{background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.12);padding:34px 36px;max-width:520px;width:100%;text-align:center}
+  .xl-logo{width:74px;height:74px;border-radius:16px;background:var(--excel-green);color:#fff;font-weight:800;font-size:42px;
+    display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(33,115,70,.35);margin-bottom:10px}
+  .card h1{margin:6px 0 4px;font-size:28px;color:var(--excel-dark)}
+  .card p.sub{margin:0 0 22px;color:#555;font-size:16px}
+  .card label{display:block;text-align:left;font-weight:600;margin-bottom:6px;font-size:16px}
+  .card input{width:100%;font-size:20px;padding:12px 14px;border:2px solid #b9c7d3;border-radius:12px;outline:none}
+  .card input:focus{border-color:var(--excel-green)}
+  .how{text-align:left;background:#f4f9f6;border-radius:14px;padding:12px 16px;margin:18px 0;font-size:15px;line-height:1.6}
+  .how b{color:var(--excel-dark)}
+  .big-btn{background:var(--excel-green);color:#fff;border:none;border-radius:14px;font-size:20px;font-weight:700;padding:14px 30px;width:100%}
+  .big-btn:disabled{background:#9db8a8;cursor:not-allowed}
+  .big-btn:not(:disabled):hover{background:var(--excel-dark)}
+  .name-msg{min-height:20px;color:#8a5a00;font-size:14px;margin-top:6px;text-align:left}
+
+  /* ---------- Excel window ---------- */
+  #app{height:100%;display:flex;flex-direction:column;background:#fff}
+  .titlebar{background:var(--excel-green);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:14px}
+  .titlebar .mini{width:22px;height:22px;border-radius:4px;background:#fff;color:var(--excel-green);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .titlebar .ttl{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .titlebar .who{background:rgba(255,255,255,.18);border-radius:12px;padding:2px 10px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+  .tabs{background:var(--excel-green);display:flex;gap:2px;padding:0 8px;overflow-x:auto}
+  .tabs span{color:#fff;font-size:13px;padding:6px 12px;border-radius:4px 4px 0 0;white-space:nowrap;user-select:none}
+  .tabs span.on{background:#f3f3f3;color:var(--excel-dark);font-weight:600}
+  .ribbon{background:#f3f3f3;border-bottom:1px solid #d0d0d0;display:flex;gap:0;padding:6px 8px;overflow-x:auto;user-select:none}
+  .grp{display:flex;flex-direction:column;align-items:center;padding:0 12px;border-right:1px solid #d6d6d6;min-width:max-content}
+  .grp .row{display:flex;gap:4px;align-items:center}
+  .grp .lbl{font-size:11px;color:#666;margin-top:4px}
+  .rb{border:1px solid transparent;background:transparent;border-radius:3px;padding:3px 6px;font-size:13px;color:#333;min-width:26px}
+  .rb:hover{background:#e1e1e1;border-color:#c8c8c8}
+  .paste{display:flex;flex-direction:column;align-items:center;font-size:12px}
+  .paste .ico{font-size:22px;line-height:1}
+  .dd{border:1px solid #c6c6c6;background:#fff;font-size:12px;padding:2px 6px;border-radius:2px;color:#333}
+
+  /* task strip */
+  .taskbar{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#fffbe6;border-bottom:1px solid #eadf9f;flex-wrap:wrap}
+  .tasknum{background:var(--excel-dark);color:#fff;border-radius:20px;padding:5px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+  .instr{flex:1;min-width:220px;font-size:20px;color:#333}
+  .instr .val{background:#fff;border:1.5px dashed #b48b00;border-radius:6px;padding:0 6px;font-weight:700;white-space:pre}
+  .instr .cell{font-weight:700;color:var(--excel-dark)}
+  .prog{width:100%;display:flex;align-items:center;gap:10px}
+  .prog .bar{flex:1;height:12px;background:#ece6c6;border-radius:8px;overflow:hidden}
+  .prog .fill{height:100%;width:0;background:linear-gradient(90deg,#2b9a5c,#3fb877);transition:width .4s}
+  .prog .pct{font-size:13px;color:#6b5d17;min-width:110px;text-align:right}
+
+  /* formula bar = answer box */
+  .fbar{display:flex;align-items:stretch;border-bottom:1px solid #d0d0d0;background:#fff;padding:5px 8px;gap:6px}
+  .namebox{width:84px;border:1px solid #c6c6c6;font-size:15px;padding:4px 8px;display:flex;align-items:center;font-weight:600;background:#fff}
+  .fx{display:flex;align-items:center;gap:8px;color:#777;font-style:italic;font-family:Georgia,serif;padding:0 6px;border-right:1px solid #ddd}
+  .fx .x{font-style:normal;color:#b8b8b8;font-family:inherit}
+  #formula{flex:1;border:1px solid #c6c6c6;font-size:17px;padding:5px 8px;outline:none;font-family:Calibri,"Segoe UI",Arial,sans-serif;min-width:80px}
+  #formula:focus{border-color:var(--excel-green)}
+  .act{display:flex;gap:6px}
+  .btn{border:none;border-radius:8px;font-size:15px;font-weight:700;padding:7px 16px;white-space:nowrap}
+  .btn-submit{background:var(--excel-green);color:#fff}
+  .btn-submit:hover{background:var(--excel-dark)}
+  .btn-next{background:#1f5fbf;color:#fff}
+  .btn-next:hover{background:#174a96}
+
+  /* feedback directly below the answer box */
+  .feedback{padding:8px 14px;background:#eef4fb;border-bottom:1px solid #cfdcec;font-size:16px;color:#1d3557;min-height:42px;display:flex;align-items:center;gap:10px}
+  .feedback .msgs{flex:1}
+  .feedback .msgs div{line-height:1.45}
+  .feedback.hint{background:#f7f7f7;color:#555;border-bottom-color:#e2e2e2;font-size:15px}
+  .feedback .ttl{font-weight:700}
+
+  /* grid */
+  .gridwrap{flex:1;overflow:auto;background:#fff;position:relative}
+  table.grid{border-collapse:collapse;table-layout:fixed;font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:16px}
+  .grid th{background:var(--hdr-bg);color:#444;font-weight:400;font-size:13px;border:1px solid #c9c9c9;height:24px;position:sticky;top:0;z-index:2;user-select:none}
+  .grid th.rh{position:sticky;left:0;z-index:2;width:42px;min-width:42px}
+  .grid th.corner{left:0;z-index:3;width:42px}
+  .grid th.on{background:var(--hdr-active);color:var(--excel-dark);font-weight:700;border-bottom:2px solid var(--excel-green)}
+  .grid th.rh.on{border-bottom:1px solid #c9c9c9;border-right:2px solid var(--excel-green)}
+  .grid td{border:1px solid var(--grid-line);height:var(--row-h);padding:0 4px;white-space:nowrap;overflow:hidden;cursor:cell;position:relative;vertical-align:bottom}
+  .grid td.num{text-align:right}
+  /* the pre-formatted table A1:C4 */
+  .grid td.tbl{border:1px solid var(--table-border);color:var(--data-green)}
+  .grid td.tblhdr{background:var(--hdr-yellow)}
+  .grid td.active{outline:2.5px solid var(--excel-green);outline-offset:-2px;z-index:1}
+  .grid td.active::after{content:"";position:absolute;right:-1px;bottom:-1px;width:6px;height:6px;background:var(--excel-green);border:1px solid #fff}
+  #editor{border:none;outline:none;background:transparent;width:100%;height:100%;font:inherit;color:inherit;text-align:inherit;padding:0;margin:0;caret-color:#000}
+
+  .sheetbar{display:flex;align-items:center;gap:4px;background:#f3f3f3;border-top:1px solid #d0d0d0;padding:0 8px;height:30px;font-size:13px;user-select:none}
+  .sheetbar .nav{color:#999;padding:0 6px}
+  .sheetbar .sheet{background:#fff;color:var(--excel-dark);font-weight:700;padding:5px 16px;border-bottom:3px solid var(--excel-green);margin-top:-1px}
+  .sheetbar .plus{color:#666;padding:0 8px;font-size:16px}
+  .statusbar{display:flex;justify-content:space-between;background:var(--excel-green);color:#fff;font-size:12px;padding:3px 12px}
+
+  /* ---------- Done ---------- */
+  #done{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#d9f2e3 0%,#fff6d6 100%)}
+  #done h1{font-size:32px;color:var(--excel-dark);margin:8px 0}
+  .stars{font-size:44px;letter-spacing:6px}
+  .stat{display:flex;justify-content:space-between;background:#f6f8fa;border-radius:12px;padding:10px 16px;margin:8px 0;font-size:17px}
+  .stat b{color:var(--excel-dark)}
+  .send{margin:16px 0 10px;padding:10px 14px;border-radius:12px;background:#eef4fb;color:#1d3557;font-size:16px}
+  .linkbtn{background:none;border:none;color:#1f5fbf;text-decoration:underline;font-size:15px;margin-top:6px}
+
+  @media (max-width:760px){
+    .instr{font-size:17px}
+    .ribbon{display:none}
+    .namebox{width:60px}
+    .fx{display:none}
+    .act .btn{padding:7px 11px;font-size:14px}
+    .feedback{font-size:15px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= WELCOME ================= -->
+<section id="welcome">
+  <div class="card">
+    <div class="xl-logo">X</div>
+    <h1>Excel Practical Activity</h1>
+    <p class="sub">Let’s make a table in a spreadsheet!</p>
+    <label for="studentName">Type your full name</label>
+    <input id="studentName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Aisha Mohamed">
+    <div class="name-msg" id="nameMsg"></div>
+    <div class="how">
+      <b>How to work:</b><br>
+      1. Read the task at the top.<br>
+      2. <b>Click the cell</b> the task asks for.<br>
+      3. <b>Type</b> the word or number.<br>
+      4. Press <b>Enter</b> (or click <b>Submit</b>).<br>
+      5. Read the message, fix it if you want, then click <b>Next Task</b>.
+    </div>
+    <button class="big-btn" id="startBtn" disabled>Start Activity</button>
+  </div>
+</section>
+
+<!-- ================= EXCEL APP ================= -->
+<section id="app" class="hidden">
+  <div class="titlebar">
+    <div class="mini">X</div>
+    <div class="ttl">Student Grades.xlsx – Excel</div>
+    <div class="who" id="whoName"></div>
+  </div>
+  <div class="tabs">
+    <span>File</span><span class="on">Home</span><span>Insert</span><span>Page Layout</span><span>Formulas</span><span>Data</span><span>Review</span><span>View</span>
+  </div>
+  <div class="ribbon" aria-hidden="true">
+    <div class="grp"><div class="row"><div class="paste"><span class="ico">📋</span>Paste</div><div style="display:flex;flex-direction:column;font-size:12px;gap:2px;margin-left:6px"><span>✂ Cut</span><span>⎘ Copy</span></div></div><div class="lbl">Clipboard</div></div>
+    <div class="grp"><div class="row"><span class="dd">Calibri ▾</span><span class="dd">11 ▾</span></div><div class="row" style="margin-top:4px"><button class="rb" tabindex="-1"><b>B</b></button><button class="rb" tabindex="-1"><i>I</i></button><button class="rb" tabindex="-1"><u>U</u></button><button class="rb" tabindex="-1">⊞</button><button class="rb" tabindex="-1" style="color:#c8a000">A</button></div><div class="lbl">Font</div></div>
+    <div class="grp"><div class="row"><button class="rb" tabindex="-1">≡</button><button class="rb" tabindex="-1">☰</button><button class="rb" tabindex="-1">≣</button></div><div class="row" style="margin-top:4px"><button class="rb" tabindex="-1">⇤</button><button class="rb" tabindex="-1">↔</button><button class="rb" tabindex="-1">⇥</button></div><div class="lbl">Alignment</div></div>
+    <div class="grp"><div class="row"><span class="dd">General ▾</span></div><div class="row" style="margin-top:4px"><button class="rb" tabindex="-1">$</button><button class="rb" tabindex="-1">%</button><button class="rb" tabindex="-1">,</button></div><div class="lbl">Number</div></div>
+    <div class="grp"><div class="row"><button class="rb" tabindex="-1">▦ Styles</button></div><div class="lbl">Styles</div></div>
+    <div class="grp"><div class="row"><button class="rb" tabindex="-1">∑ AutoSum</button></div><div class="lbl">Editing</div></div>
+  </div>
+
+  <div class="taskbar">
+    <div class="tasknum" id="taskNum">Task 1 of 12</div>
+    <div class="instr" id="instr"></div>
+    <div class="prog"><div class="bar"><div class="fill" id="progFill"></div></div><div class="pct" id="progTxt">0 of 12 done</div></div>
+  </div>
+
+  <div class="fbar">
+    <div class="namebox" id="nameBox" title="Name Box">A1</div>
+    <div class="fx"><span>fx</span></div>
+    <input id="formula" type="text" autocomplete="off" spellcheck="false" aria-label="Answer box (formula bar)">
+    <div class="act">
+      <button class="btn btn-submit" id="submitBtn">Submit ⏎</button>
+      <button class="btn btn-next hidden" id="nextBtn">Next Task →</button>
+    </div>
+  </div>
+  <div class="feedback hint" id="feedback"><div class="msgs">Click a cell, type your answer, then press <b>Enter</b> or <b>Submit</b>.</div></div>
+
+  <div class="gridwrap" id="gridwrap">
+    <table class="grid" id="grid"></table>
+  </div>
+  <div class="sheetbar"><span class="nav">◀ ▶</span><span class="sheet">Sheet1</span><span class="plus">⊕</span></div>
+  <div class="statusbar"><span id="modeTxt">Ready</span><span>100%</span></div>
+</section>
+
+<!-- ================= DONE ================= -->
+<section id="done" class="hidden">
+  <div class="card">
+    <div class="stars">⭐⭐⭐</div>
+    <h1>Activity Completed!</h1>
+    <p class="sub">Great work, <b id="doneName"></b>!</p>
+    <div class="stat"><span>Tasks finished</span><b id="doneTasks"></b></div>
+    <div class="stat"><span>Time taken</span><b id="doneTime"></b></div>
+    <div class="send" id="sendStatus">Sending your work to your teacher…</div>
+    <button class="big-btn hidden" id="retryBtn">Try sending again</button>
+    <div><button class="linkbtn" id="newStudentBtn">Next student</button></div>
+  </div>
+</section>
+
+<script>
+/* =================================================================
+   SETTINGS
+   SCRIPT_URL: paste your Google Apps Script Web App URL (ends in /exec).
+   If it is left empty, the activity runs in demo mode and sends nothing.
+   ================================================================= */
+const CONFIG = {
+  SCRIPT_URL: "",
+  ACTIVITY: "Excel Practical – Student Grades Table"
+};
+
+const TASKS = [
+  {cell:"A1", value:"No"},
+  {cell:"B1", value:"Students name"},
+  {cell:"C1", value:"Grade"},
+  {cell:"A2", value:"1"},
+  {cell:"B2", value:"Ahmed"},
+  {cell:"C2", value:"A"},
+  {cell:"A3", value:"2"},
+  {cell:"B3", value:"Mohammed"},
+  {cell:"C3", value:"C"},
+  {cell:"A4", value:"3"},
+  {cell:"B4", value:"Khadeeja"},
+  {cell:"C4", value:"B"}
+];
+
+const COLS = ["A","B","C","D","E","F","G","H","I","J"];
+const ROWS = 18;
+const TABLE_COLS = ["A","B","C"], TABLE_ROWS = 4;
+
+/* ---------- state ---------- */
+const S = {
+  name:"", start:null, end:null, idx:0,
+  cells:{}, active:"A1", mode:"ready",
+  typedThisTask:false, lastEdited:null, changedSinceSubmit:true,
+  records: TASKS.map((t,i)=>({task:i+1, attempts:[]})),
+  submissionId: ""
+};
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ================= WELCOME ================= */
+const nameInput = $("studentName");
+nameInput.addEventListener("input", ()=>{
+  const v = nameInput.value.trim();
+  $("startBtn").disabled = v.length < 2;
+  $("nameMsg").textContent = (v.length>0 && v.indexOf(" ")<0) ? "Please type your full name (first name and last name)." : "";
+});
+nameInput.addEventListener("keydown", e=>{ if(e.key==="Enter" && !$("startBtn").disabled) startActivity(); });
+$("startBtn").addEventListener("click", startActivity);
+
+function startActivity(){
+  S.name = nameInput.value.trim().replace(/\s+/g," ");
+  S.start = new Date();
+  S.submissionId = "S" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  $("whoName").textContent = "👤 " + S.name;
+  $("welcome").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  buildGrid();
+  select("A1");
+  showTask();
+  window.addEventListener("beforeunload", warnLeave);
+}
+function warnLeave(e){ e.preventDefault(); e.returnValue=""; }
+
+/* ================= GRID ================= */
+const editor = document.createElement("input");
+editor.id = "editor"; editor.type = "text"; editor.autocomplete = "off"; editor.spellcheck = false;
+editor.setAttribute("aria-label","Cell editor");
+
+function colWidth(c){
+  const css = getComputedStyle(document.documentElement);
+  const map = {A:"--colA",B:"--colB",C:"--colC"};
+  return (css.getPropertyValue(map[c]||"--colOther")||"72px").trim();
+}
+function isTable(ref){
+  const c = ref[0], r = +ref.slice(1);
+  return TABLE_COLS.includes(c) && r>=1 && r<=TABLE_ROWS;
+}
+function buildGrid(){
+  const g = $("grid");
+  let h = '<colgroup><col style="width:42px">' + COLS.map(c=>`<col style="width:${colWidth(c)}">`).join("") + '</colgroup>';
+  h += '<thead><tr><th class="corner"></th>' + COLS.map(c=>`<th id="ch-${c}">${c}</th>`).join("") + '</tr></thead><tbody>';
+  for(let r=1;r<=ROWS;r++){
+    h += `<tr><th class="rh" id="rh-${r}">${r}</th>`;
+    for(const c of COLS){
+      const ref = c+r;
+      let cls = "";
+      if(isTable(ref)) cls = "tbl" + (r===1 ? " tblhdr" : "");
+      h += `<td id="c-${ref}" data-ref="${ref}" class="${cls}"></td>`;
+      S.cells[ref] = "";
+    }
+    h += "</tr>";
+  }
+  g.innerHTML = h + "</tbody>";
+  g.addEventListener("mousedown", e=>{
+    const td = e.target.closest("td"); if(!td) return;
+    if(td.dataset.ref === S.active){ return; }   // clicking inside the editor
+    e.preventDefault();
+    select(td.dataset.ref);
+  });
+  g.addEventListener("dblclick", e=>{
+    const td = e.target.closest("td"); if(!td) return;
+    S.mode = "edit"; setMode();
+    editor.focus(); const n = editor.value.length; editor.setSelectionRange(n,n);
+  });
+}
+
+function renderCell(ref){
+  const td = $("c-"+ref); if(!td) return;
+  const v = S.cells[ref] || "";
+  td.classList.toggle("num", /^\s*-?\d+(\.\d+)?\s*$/.test(v));
+  if(!td.contains(editor)){ td.textContent = v; }
+}
+function commit(){
+  S.cells[S.active] = editor.value;
+}
+function select(ref){
+  if(!$("c-"+ref)) return;
+  const old = S.active;
+  if(editor.parentNode){ commit(); editor.remove(); renderCell(old); }
+  $("c-"+old) && $("c-"+old).classList.remove("active");
+  $("ch-"+old[0]) && $("ch-"+old[0]).classList.remove("on");
+  $("rh-"+old.slice(1)) && $("rh-"+old.slice(1)).classList.remove("on");
+
+  S.active = ref;
+  const td = $("c-"+ref);
+  td.classList.add("active");
+  $("ch-"+ref[0]).classList.add("on");
+  $("rh-"+ref.slice(1)).classList.add("on");
+  td.textContent = "";
+  td.appendChild(editor);
+  editor.value = S.cells[ref] || "";
+  $("formula").value = editor.value;
+  $("nameBox").textContent = ref;
+  S.mode = "ready"; setMode();
+  editor.focus({preventScroll:false});
+  editor.select();
+  td.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+function move(dc, dr){
+  const ci = COLS.indexOf(S.active[0]) + dc;
+  const r = +S.active.slice(1) + dr;
+  if(ci<0 || ci>=COLS.length || r<1 || r>ROWS) return;
+  select(COLS[ci]+r);
+}
+function setMode(){ $("modeTxt").textContent = S.mode==="ready" ? "Ready" : "Enter"; }
+
+function onTyped(src){
+  if(src === editor) $("formula").value = editor.value; else editor.value = $("formula").value;
+  S.cells[S.active] = editor.value;
+  S.mode = "edit"; setMode();
+  S.typedThisTask = true; S.lastEdited = S.active; S.changedSinceSubmit = true;
+  $("c-"+S.active).classList.toggle("num", /^\s*-?\d+(\.\d+)?\s*$/.test(editor.value));
+}
+editor.addEventListener("input", ()=>onTyped(editor));
+$("formula").addEventListener("input", ()=>onTyped($("formula")));
+$("formula").addEventListener("focus", ()=>{ S.mode="edit"; setMode(); });
+
+function keyHandler(e){
+  const inFormula = e.target.id === "formula";
+  if(e.key === "Enter"){ e.preventDefault(); commit(); submitAnswer(); return; }
+  if(e.key === "Escape"){ e.preventDefault(); select(S.active); return; }
+  if(e.key === "Tab"){ e.preventDefault(); move(e.shiftKey?-1:1,0); return; }
+  if(inFormula) return;
+  if(e.key === "ArrowUp"){ e.preventDefault(); move(0,-1); return; }
+  if(e.key === "ArrowDown"){ e.preventDefault(); move(0,1); return; }
+  if(S.mode === "ready"){
+    if(e.key === "ArrowLeft"){ e.preventDefault(); move(-1,0); return; }
+    if(e.key === "ArrowRight"){ e.preventDefault(); move(1,0); return; }
+  }
+}
+editor.addEventListener("keydown", keyHandler);
+$("formula").addEventListener("keydown", keyHandler);
+
+/* ================= TASKS ================= */
+function esc(s){ return String(s).replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+function showTask(){
+  const t = TASKS[S.idx];
+  $("taskNum").textContent = `Task ${S.idx+1} of ${TASKS.length}`;
+  $("instr").innerHTML = `Enter <span class="val">${esc(t.value)}</span> in cell <span class="cell">${t.cell}</span>.`;
+  S.typedThisTask = false; S.lastEdited = null; S.changedSinceSubmit = true;
+  $("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent = S.idx === TASKS.length-1 ? "Finish Activity →" : "Next Task →";
+  const fb = $("feedback");
+  fb.className = "feedback hint";
+  fb.innerHTML = '<div class="msgs">Click a cell, type your answer, then press <b>Enter</b> or <b>Submit</b>.</div>';
+  updateProgress();
+}
+function updateProgress(){
+  const done = S.records.filter(r=>r.attempts.length>0).length;
+  $("progFill").style.width = (done/TASKS.length*100) + "%";
+  $("progTxt").textContent = `${done} of ${TASKS.length} done`;
+}
+
+$("submitBtn").addEventListener("click", ()=>{ commit(); submitAnswer(); });
+$("nextBtn").addEventListener("click", nextTask);
+
+function submitAnswer(){
+  const t = TASKS[S.idx];
+  const ref = S.typedThisTask ? S.lastEdited : S.active;
+  if(ref !== S.active){ S.cells[S.active] = editor.value; }
+  const value = S.cells[ref] || "";
+  const result = checkAnswer(t, ref, value);
+  S.records[S.idx].attempts.push({
+    cell: ref, value: value,
+    mistakes: result.codes, time: new Date().toISOString()
+  });
+  S.changedSinceSubmit = false;
+  showFeedback(result);
+  $("nextBtn").classList.remove("hidden");
+  updateProgress();
+  // keep the student in the cell so they can fix it if they want
+  if(document.activeElement !== $("formula")){ editor.focus(); }
+}
+
+function showFeedback(result){
+  const fb = $("feedback");
+  fb.className = "feedback";
+  const lines = result.messages.map(m=>`<div>${esc(m)}</div>`).join("");
+  const tail = result.match
+    ? `<div>Click <b>Next Task</b> to continue.</div>`
+    : `<div style="color:#555;font-size:14px;margin-top:2px">You can fix it and press Enter again, or click <b>Next Task</b>.</div>`;
+  fb.innerHTML = `<div class="msgs">${lines}${tail}</div>`;
+}
+
+function nextTask(){
+  commit();
+  if(S.idx < TASKS.length-1){
+    S.idx++;
+    showTask();
+    editor.focus();
+  } else {
+    finish();
+  }
+}
+
+/* ================= ERROR DETECTION ================= */
+function isSubsequence(small, big){
+  let i=0; for(const ch of big){ if(ch===small[i]) i++; } return i===small.length;
+}
+function lev(a,b){
+  const m=a.length,n=b.length, d=Array.from({length:m+1},(_,i)=>[i]);
+  for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+/* Returns {match, codes:[...], messages:[...]} – codes go to the teacher, messages to the student */
+function analyseText(expected, actual){
+  const out = []; const add=(c,m)=>{ if(!out.some(o=>o.m===m)) out.push({c,m}); };
+  if(actual.trim()==="") return [{c:"Empty", m: actual.length ? "Only spaces were typed. No answer entered. You can continue." : "No answer entered. You can continue."}];
+  if(actual === expected) return [];
+
+  const e = expected;
+  if(/^\s/.test(actual)) add("Extra space","There is an extra space at the start.");
+  if(/\s$/.test(actual)) add("Extra space","There is an extra space at the end.");
+  if(/\S\s{2,}\S/.test(actual)) add("Extra space","There is an extra space between the words.");
+
+  const a = actual.trim().replace(/\s+/g," ");
+  const aS=(a.match(/ /g)||[]).length, eS=(e.match(/ /g)||[]).length;
+  const aNo=a.replace(/ /g,""), eNo=e.replace(/ /g,"");
+  const al=aNo.toLowerCase(), el=eNo.toLowerCase();
+
+  if(a !== e){
+    if(aS < eS) add("Missing space","A space is missing between the words.");
+    else if(aS > eS) add("Extra space","There is an extra space inside a word.");
+    else if(al===el && a.toLowerCase()!==e.toLowerCase()) add("Missing space","Check where the space goes.");
+  }
+
+  if(al === el){
+    if(aNo !== eNo) add("Capitalisation","Check the capital letters.");
+    return out;
+  }
+
+  // letters are different
+  const numeric = /^\d+$/.test(e);
+  if(numeric){
+    add("Wrong number","Check the number you typed.");
+  } else if(el.length===1 && al.length===1){
+    add("Spelling","Check the letter you typed.");
+  } else if(lev(al,el) > Math.max(2, Math.ceil(el.length/2))){
+    add("Does not match","Your answer does not match the expected entry.");
+  } else if(al.length < el.length && isSubsequence(al,el)){
+    add("Missing letter", el.length-al.length===1 ? "You missed a letter." : "Some letters are missing.");
+  } else if(al.length > el.length && isSubsequence(el,al)){
+    add("Extra letter", al.length-el.length===1 ? "There is an extra letter." : "There are extra letters.");
+  } else {
+    add("Spelling","Check your spelling.");
+  }
+  // capital letters (only when it can be judged fairly)
+  if(!numeric){
+    const firstA=aNo[0], firstE=eNo[0];
+    const allCaps = aNo.length>1 && aNo===aNo.toUpperCase() && eNo!==eNo.toUpperCase() && /[a-z]/i.test(aNo);
+    if((firstA && firstA.toLowerCase()===firstE.toLowerCase() && firstA!==firstE) || allCaps)
+      add("Capitalisation","Check the capital letters.");
+  }
+  return out;
+}
+function checkAnswer(task, cell, value){
+  const items = [];
+  const textIssues = analyseText(task.value, value);
+  const empty = textIssues.length && textIssues[0].c==="Empty";
+  if(cell !== task.cell && !empty){
+    items.push({c:"Wrong cell", m:`You typed in cell ${cell}. Read the task again and check the cell.`});
+  }
+  items.push(...textIssues);
+  const match = items.length===0;
+  return {
+    match,
+    codes: match ? [] : [...new Set(items.map(i=>i.c))],
+    messages: match ? ["Your entry matches the task."] : items.map(i=>i.m)
+  };
+}
+
+/* ================= FINISH & SEND ================= */
+function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return (m? m+" min ":"") + s + " sec"; }
+
+function buildPayload(){
+  const secs = Math.round((S.end - S.start)/1000);
+  return {
+    submissionId: S.submissionId,
+    activity: CONFIG.ACTIVITY,
+    studentName: S.name,
+    startTime: S.start.toISOString(),
+    endTime: S.end.toISOString(),
+    timeTakenSec: secs,
+    finished: true,
+    tasks: S.records.map((r,i)=>{
+      const last = r.attempts[r.attempts.length-1] || null;
+      return {
+        task: i+1,
+        expectedCell: TASKS[i].cell, expectedValue: TASKS[i].value,
+        answerCell: last ? last.cell : "", answerValue: last ? last.value : "",
+        mistakes: last ? last.mistakes : ["Not attempted"],
+        attempts: r.attempts
+      };
+    }),
+    finalTable: (()=>{ const o={}; for(const k in S.cells){ if(S.cells[k]!=="") o[k]=S.cells[k]; } return o; })()
+  };
+}
+
+function finish(){
+  S.end = new Date();
+  window.removeEventListener("beforeunload", warnLeave);
+  const payload = buildPayload();
+  store.set("excelPA_pending", JSON.stringify(payload));
+  $("app").classList.add("hidden");
+  $("done").classList.remove("hidden");
+  $("doneName").textContent = S.name;
+  const filled = S.records.filter(r=>{ const l=r.attempts[r.attempts.length-1]; return l && l.value.trim()!==""; }).length;
+  $("doneTasks").textContent = `${filled} of ${TASKS.length}`;
+  $("doneTime").textContent = fmtTime(payload.timeTakenSec);
+  send(payload);
+}
+
+function sendResults(payload){
+  const body = JSON.stringify(Object.assign({action:"submit"}, payload));
+  if(!CONFIG.SCRIPT_URL) return Promise.resolve({ok:true, demo:true});
+  return fetch(CONFIG.SCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body})
+    .then(r=>r.json())
+    .catch(()=> fetch(CONFIG.SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body})
+      .then(()=>({ok:true, opaque:true})));
+}
+
+function send(payload){
+  const st = $("sendStatus");
+  st.textContent = "Sending your work to your teacher…";
+  $("retryBtn").classList.add("hidden");
+  sendResults(payload).then(res=>{
+    if(res && res.ok === false) throw new Error(res.error || "Not saved");
+    store.del("excelPA_pending");
+    st.textContent = res && res.demo
+      ? "Demo mode: the teacher’s Google Sheet is not connected yet, so nothing was sent."
+      : "Your work has been sent to your teacher. Well done!";
+  }).catch(err=>{
+    st.textContent = "Your work could not be sent yet. Please check the internet and try again, or tell your teacher.";
+    $("retryBtn").classList.remove("hidden");
+    console.error(err);
+  });
+}
+$("retryBtn").addEventListener("click", ()=>{
+  const p = store.get("excelPA_pending");
+  if(p) send(JSON.parse(p));
+});
+$("newStudentBtn").addEventListener("click", ()=>{
+  if(store.get("excelPA_pending") && !confirm("This work has not been sent yet. Start a new student anyway?")) return;
+  location.reload();
+});
+
+/* resend anything left over from a previous student on this computer */
+(function resendPending(){
+  const p = store.get("excelPA_pending");
+  if(!p) return;
+  try{
+    sendResults(JSON.parse(p)).then(res=>{ if(!(res && res.ok===false) && !(res && res.demo)) store.del("excelPA_pending"); }).catch(()=>{});
+  }catch(e){ store.del("excelPA_pending"); }
+})();
+
+/* used by the test script only */
+window.__excelPA = {checkAnswer, analyseText, TASKS};
+</script>
+</body>
+</html>
